@@ -1,0 +1,38 @@
+{
+  "skill_name": "prune-tests",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Since we let Claude write most of our tests, CI keeps getting slower. Go through the tests in this repo and tell me which ones are worth nothing and can be deleted.",
+      "expected_output": "Whole-suite report over the 3 Vitest files: remove toBeDefined/URL constant/placeholder/todo/call-count tests, merge the positive formatPrice cases into one it.each, fix the real 1.5s setTimeout, keep error mapping and every redirect allowlist test (incl. #214 regression). No files edited before confirmation.",
+      "files": [
+        "evals/files/ts-app"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "can you audit csvtools/tests and find tests we can drop or merge? the suite feels bloated and slow",
+      "expected_output": "Report: remove module-import, constant, dataclass-field and skipped stub tests; merge the 1/2/3-row parse tests; fix real sleeps in the retry tests (inject sleep); keep the empty-input regression (#88), bad-amount line error, semicolon delimiter and strip tests.",
+      "files": [
+        "evals/files/py-app"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "review the tests under signup/ — I think the handler tests overlap with the validator tests. what can I safely remove?",
+      "expected_output": "Report: the invalid-email and short-password handler tests re-test Validate (covered by TestValidate), keep one 422 path; replace TestMinPasswordLen with a one-below-minimum row in TestValidate (deleting it alone lets a lowered minimum go unnoticed); remove TestHandlerIsHandlerFunc (compiler) and the call-count test with real sleep; keep bad JSON, conflict, store error, created and the TestValidate table.",
+      "files": [
+        "evals/files/go-app"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "ok I finished going through test-pruning-review.md, left my decisions and comments in there. go ahead",
+      "expected_output": "Applies R1, R2 (and drops the now-unused USERS_URL import), M1 with the 999 row added, F1 as the user's edited proposal (delete). Leaves R3 (skip), R4 (nothing ticked) and R5 untouched; answers R5's question with a **Reply:** in the file and leaves it open. Marks applied findings **Status:** applied. Doesn't commit.",
+      "files": [
+        "evals/files/ts-app",
+        "evals/files/review-file/test-pruning-review.md"
+      ]
+    }
+  ]
+}
