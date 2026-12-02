@@ -24,8 +24,8 @@ repos:
         types: [yaml]
 
       - id: plugin-validate
-        name: claude plugin validate
-        entry: claude plugin validate .
+        name: claude plugin validate (marketplace + each plugin)
+        entry: bash -c 'claude plugin validate . && for p in plugins/*/; do claude plugin validate "$p" || exit 1; done'
         language: system
         pass_filenames: false
-        files: ^(\.claude-plugin/|skills/)
+        files: ^(\.claude-plugin/|plugins/)

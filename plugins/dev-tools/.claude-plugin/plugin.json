@@ -1,11 +1,15 @@
 {
-  "name": "agent-kit",
+  "name": "dev-tools",
   "version": "0.1.0",
-  "description": "Personal skills and workflows for coding agents.",
+  "description": "Skills for software development: dependencies, code and tooling.",
   "author": {
     "name": "Fernando Arteaga",
     "url": "https://github.com/FernandoArteaga"
   },
   "repository": "https://github.com/FernandoArteaga/agent-kit",
-  "keywords": ["skills", "workflows", "agents"]
+  "keywords": [
+    "skills",
+    "development",
+    "dependencies"
+  ]
 }

@@ -1,13 +1,20 @@
 # agent-kit
 
-Personal skills and workflows for coding agents, packaged as a Claude Code
-plugin. The repo is also its own marketplace (`fernando`).
+Personal skills and workflows for coding agents. The repo is a Claude Code
+marketplace (`fernando`) holding several plugins, one per theme, each installed
+on its own.
+
+## Plugins
+
+| Plugin | What it's for |
+|---|---|
+| `dev-tools` | Software development: dependencies, code and tooling. |
 
 ## Install
 
 ```
 /plugin marketplace add FernandoArteaga/agent-kit
-/plugin install agent-kit@fernando
+/plugin install dev-tools@fernando
 ```
 
 While developing, add the local checkout instead:
@@ -16,9 +23,33 @@ While developing, add the local checkout instead:
 /plugin marketplace add ~/Developer/FernandoArteaga/agent-kit
 ```
 
-Skills are namespaced by the plugin name, e.g. `/agent-kit:npm-outdated-packages`.
+Skills are namespaced by the plugin name, e.g. `/dev-tools:npm-outdated-packages`.
+
+## Reload after local changes
+
+Installs run from a cached copy, so edits in the checkout don't show up until
+the plugin is updated:
+
+1. Bump `version` in `plugins/<plugin>/.claude-plugin/plugin.json`.
+2. Refresh the marketplace and update the plugin:
+
+   ```
+   claude plugin marketplace update fernando
+   claude plugin update dev-tools@fernando
+   ```
+
+3. Restart Claude Code to load the new version.
+
+To test edits without reinstalling, start a session that loads the plugin
+folder directly (picks up changes on each restart, no version bump needed):
+
+```
+claude --plugin-dir ~/Developer/FernandoArteaga/agent-kit/plugins/dev-tools
+```
 
 ## Skills
+
+### dev-tools
 
 | Skill | What it does |
 |---|---|
@@ -28,18 +59,20 @@ Skills are namespaced by the plugin name, e.g. `/agent-kit:npm-outdated-packages
 
 ```
 .claude-plugin/
-  plugin.json        # plugin manifest
-  marketplace.json   # makes this repo installable as a marketplace
-skills/<name>/SKILL.md
+  marketplace.json         # lists the plugins under plugins/
+plugins/<plugin>/
+  .claude-plugin/plugin.json
+  skills/<name>/SKILL.md
 ```
 
-Add `agents/`, `commands/`, `hooks/hooks.json` or `.mcp.json` at the repo root
-when needed. Bump `version` in `plugin.json` on each release so installs pick up
-the update.
+To add a plugin, create `plugins/<plugin>/` with its own `plugin.json` and add
+an entry to `marketplace.json`. Add `agents/`, `commands/`, `hooks/hooks.json`
+or `.mcp.json` inside a plugin's folder when needed.
 
 ## Checks
 
 ```
-claude plugin validate .
-pre-commit install   # once per clone
+claude plugin validate .                    # marketplace
+claude plugin validate plugins/dev-tools    # one plugin
+pre-commit install                          # once per clone
 ```
