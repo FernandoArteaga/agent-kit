@@ -1,0 +1,11 @@
+{
+  "name": "agent-kit",
+  "version": "0.1.0",
+  "description": "Personal skills and workflows for coding agents.",
+  "author": {
+    "name": "Fernando Arteaga",
+    "url": "https://github.com/FernandoArteaga"
+  },
+  "repository": "https://github.com/FernandoArteaga/agent-kit",
+  "keywords": ["skills", "workflows", "agents"]
+}

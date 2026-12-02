@@ -1,0 +1,31 @@
+# Run `pre-commit install` once per clone. gitleaks and yamllint come from the
+# Brewfile in local-config, so local hooks use language: system.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: end-of-file-fixer
+
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks (secrets in staged changes)
+        entry: gitleaks git --pre-commit --staged --redact --verbose --no-banner
+        language: system
+        pass_filenames: false
+
+      - id: yaml-syntax
+        name: yaml syntax
+        entry: 'yamllint -d "{rules: {}}"'
+        language: system
+        types: [yaml]
+
+      - id: plugin-validate
+        name: claude plugin validate
+        entry: claude plugin validate .
+        language: system
+        pass_filenames: false
+        files: ^(\.claude-plugin/|skills/)

@@ -1,0 +1,15 @@
+{
+  "name": "fernando",
+  "owner": {
+    "name": "Fernando Arteaga",
+    "url": "https://github.com/FernandoArteaga"
+  },
+  "plugins": [
+    {
+      "name": "agent-kit",
+      "source": "./",
+      "description": "Personal skills and workflows for coding agents.",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "skill_name": "npm-outdated-packages",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "check which packages are outdated in this project and give me a risk assessment — I want to know what actually changed before I decide what to update",
+      "expected_output": "A risk-grouped report (HIGH/MEDIUM/LOW) with release note summaries fetched from GitHub for each outdated package",
+      "files": [],
+      "assertions": [
+        {
+          "name": "has-risk-levels",
+          "description": "Report contains at least two distinct risk level indicators (HIGH/MEDIUM/LOW or 🔴/🟡/🟢)"
+        },
+        {
+          "name": "typescript-is-high-risk",
+          "description": "typescript (5.x → 6.x major bump) is classified as HIGH risk"
+        },
+        {
+          "name": "tailwindcss-is-medium-risk",
+          "description": "tailwindcss (4.2 → 4.3 minor bump) is classified as MEDIUM risk"
+        },
+        {
+          "name": "patch-packages-in-low",
+          "description": "At least one patch-bump package (lefthook, postcss, svelte) appears in the LOW risk section"
+        },
+        {
+          "name": "github-release-notes-fetched",
+          "description": "Report includes actual content from GitHub release notes (not just version numbers) — e.g. a link to releases or specific changelog bullets"
+        },
+        {
+          "name": "no-update-command-suggested",
+          "description": "Report does NOT suggest running pnpm update or npm update (review-only)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "run pnpm outdated and tell me which ones are risky to update right now",
+      "expected_output": "A report that runs pnpm outdated, groups packages by semver bump type with risk escalation based on actual release notes content",
+      "files": [],
+      "assertions": [
+        {
+          "name": "has-risk-levels",
+          "description": "Report contains at least two distinct risk level indicators (HIGH/MEDIUM/LOW or 🔴/🟡/🟢)"
+        },
+        {
+          "name": "types-node-is-high-risk",
+          "description": "@types/node (24.x → 25.x major bump) is classified as HIGH risk"
+        },
+        {
+          "name": "mapbox-is-medium-risk",
+          "description": "mapbox-gl (3.23 → 3.24 minor bump) is classified as MEDIUM risk"
+        },
+        {
+          "name": "github-release-notes-fetched",
+          "description": "Report includes actual content from GitHub release notes (not just version numbers)"
+        },
+        {
+          "name": "no-update-command-suggested",
+          "description": "Report does NOT suggest running pnpm update or npm update (review-only)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "I want to update my dependencies — are there any breaking changes I should know about?",
+      "expected_output": "A report that highlights breaking changes fetched from GitHub releases, with high-risk packages called out clearly",
+      "files": [],
+      "assertions": [
+        {
+          "name": "breaking-changes-addressed",
+          "description": "Report explicitly discusses breaking changes (the word 'breaking' appears or breaking changes are described)"
+        },
+        {
+          "name": "typescript-is-high-risk",
+          "description": "typescript (5.x → 6.x major bump) is classified as HIGH risk"
+        },
+        {
+          "name": "github-release-notes-fetched",
+          "description": "Report includes actual content from GitHub release notes (not just version numbers)"
+        },
+        {
+          "name": "no-update-command-suggested",
+          "description": "Report does NOT suggest running pnpm update or npm update (review-only)"
+        },
+        {
+          "name": "multiple-packages-covered",
+          "description": "Report covers at least 5 distinct packages"
+        }
+      ]
+    }
+  ]
+}
