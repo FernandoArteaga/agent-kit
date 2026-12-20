@@ -54,6 +54,7 @@ claude --plugin-dir ~/Developer/FernandoArteaga/agent-kit/plugins/dev-tools
 | Skill | What it does |
 |---|---|
 | `npm-outdated-packages` | Lists outdated npm/pnpm/yarn packages, reads their release notes and groups updates by risk. |
+| `open-pr` | Run it yourself: `/dev-tools:open-pr [issue number]`. Wraps up the current branch: updates `CHANGELOG.md` (Unreleased or a new version), commits only the task's files, pushes, opens a PR linked to the issue and prints a squash message. |
 | `prune-tests` | Run it yourself: `/dev-tools:prune-tests [files, folder, branch or PR]`. Audits a test suite, flags tests that cost CI time without catching a real regression, and removes or merges them once you confirm. For large suites it writes a review file you comment on. |
 
 ## Layout

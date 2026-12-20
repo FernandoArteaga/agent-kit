@@ -1,6 +1,6 @@
 {
   "name": "dev-tools",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Skills for software development: dependencies, code and tooling.",
   "author": {
     "name": "Fernando Arteaga",
@@ -11,6 +11,7 @@
     "skills",
     "development",
     "dependencies",
-    "testing"
+    "testing",
+    "git"
   ]
 }
