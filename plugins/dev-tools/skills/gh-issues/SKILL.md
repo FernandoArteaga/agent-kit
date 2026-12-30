@@ -19,7 +19,7 @@ Answer questions about the backlog so the developer can decide quickly. They oft
 
 ## Scope
 
-Default: the current repo (`gh repo view --json nameWithOwner,visibility`), or the one the developer names with `-R owner/repo`. Open cross-repo references (`owner/repo#123`) when they matter to the answer. Look at every repo only when asked ("across everything"):
+Default: the current repo (`gh repo view --json nameWithOwner,visibility`), or the one the developer names with `-R owner/repo`. Open cross-repo references (`owner/repo#123`) when they matter to the answer. For another repo, `-R` isn't enough: `gh api` fills `{owner}/{repo}` from the current folder, so a change could land on the same issue number in the wrong repo. Write the real owner and name in the path, or put `GH_REPO=owner/repo` before the command. Look at every repo only when asked ("across everything"):
 
 `gh search issues --owner <owner> --state open --archived=false -L 100 --json repository,number,title,labels,updatedAt`
 
@@ -35,6 +35,7 @@ gh repo view --json viewerPermission,visibility
 | To do this | Token scope | Role in the repo |
 |---|---|---|
 | Read issues, PRs, labels and milestones | `repo` | Read |
+| Create issues and comment | `repo` | Read |
 | Read organization issue types and fields | `read:org` | Read |
 | Read the Project status | `read:project` | Read, plus access to the Project |
 | Edit, close, label or link issues | `repo` | Triage |
@@ -54,6 +55,8 @@ gh auth refresh -h github.com -s read:project
 - Missing Project access doesn't stop the work: continue with the fallback in "State of an issue". The first time an answer depends on state, say that the board can't be read and give the command that fixes it.
 
 ## Using gh efficiently
+
+This skill uses recent `gh` flags and JSON fields. On "unknown flag" or "Unknown JSON field", check `gh --version` and suggest updating (`brew upgrade gh` on macOS with Homebrew).
 
 Start with one call that has everything except bodies:
 
@@ -76,11 +79,11 @@ Set the values following TEMPLATES.md, always as rows in the table of changes.
 
 - **Type**: `--type <name>` on `gh issue create` or `gh issue edit`.
 - **Fields** (Priority, Effort, Start date, Target date) belong to the organization. List them with their ids and options: `gh api orgs/<owner>/issue-fields`. A 404 means there are none, as in personal repos: skip them.
-- `gh issue` can't read or write field values. Read them for all open issues in one call:
+- `gh issue` can't read or write field values. Read them for all open issues in one command (`--paginate` covers more than 100):
 
 ```
-gh api graphql -F owner=<owner> -F repo=<repo> -f query='
-query($owner:String!,$repo:String!){repository(owner:$owner,name:$repo){issues(first:100,states:OPEN){nodes{number issueFieldValues(first:10){nodes{
+gh api graphql --paginate -f owner=<owner> -f repo=<repo> -f query='
+query($owner:String!,$repo:String!,$endCursor:String){repository(owner:$owner,name:$repo){issues(first:100,after:$endCursor,states:OPEN){pageInfo{hasNextPage endCursor} nodes{number issueFieldValues(first:10){nodes{
 ... on IssueFieldSingleSelectValue{name field{... on IssueFieldSingleSelect{name}}}
 ... on IssueFieldDateValue{value field{... on IssueFieldDate{name}}}}}}}}}'
 ```
@@ -178,8 +181,6 @@ Turn a goal or a group of issues into an order of work:
 - **Blocked by**: only when B really can't start before A.
 - **Mention under Related**: everything else.
 
-When 3 or more open issues share a topic, propose a milestone or a parent issue.
-
 ## Create an issue
 
 ### 1. Check whether it exists
@@ -215,5 +216,5 @@ Follow [TEMPLATES.md](TEMPLATES.md) for the title, description, labels, type and
 ## Update an issue
 
 - **Progress, findings and decisions go in a comment**, short and dated by GitHub: what changed, and what it means for the work.
-- **Edit the description only when the scope changed** or the developer chose to improve it. Read the current body first and keep everything that is still true. After a scope change, also comment what changed and why.
+- **Edit the description only when the scope changed** or the developer chose to improve it, following [TEMPLATES.md](TEMPLATES.md). Read the current body first and keep everything that is still true. After a scope change, also comment what changed and why.
 - Close with a reason: `completed` with the PR or commit, `not planned` with why, or `--duplicate-of`.
