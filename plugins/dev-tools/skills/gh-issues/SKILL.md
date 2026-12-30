@@ -35,10 +35,10 @@ gh repo view --json viewerPermission,visibility
 | To do this | Token scope | Role in the repo |
 |---|---|---|
 | Read issues, PRs, labels and milestones | `repo` | Read |
-| Read organization issue types | `read:org` | Read |
+| Read organization issue types and fields | `read:org` | Read |
 | Read the Project status | `read:project` | Read, plus access to the Project |
 | Edit, close, label or link issues | `repo` | Triage |
-| Create labels or milestones | `repo` | Write |
+| Create labels or milestones, set issue fields | `repo` | Write |
 | Move cards on a Project | `project` (includes `read:project`) | Write on the Project |
 
 When something is missing, or the developer asks what the skill needs, show what works, what doesn't and what that affects, then one command with only the missing scopes, ready to copy:
@@ -58,7 +58,7 @@ gh auth refresh -h github.com -s read:project
 Start with one call that has everything except bodies:
 
 ```
-gh issue list -L 200 --json number,title,labels,milestone,assignees,author,createdAt,updatedAt,parent,subIssuesSummary,blockedBy,blocking,closedByPullRequestsReferences
+gh issue list -L 200 --json number,title,labels,milestone,assignees,author,createdAt,updatedAt,parent,subIssuesSummary,blockedBy,blocking,closedByPullRequestsReferences,issueType
 ```
 
 - `blockedBy` also lists closed blockers. An issue is blocked only if a blocker's `state` is `OPEN`.
@@ -69,6 +69,32 @@ gh issue list -L 200 --json number,title,labels,milestone,assignees,author,creat
 - Add `projectItems` to `--json` only when the token has `read:project` or `project`. Without it, `gh issue list` fails and `gh issue view` returns an empty list with no error, which does **not** mean the issue is on no board.
 - `gh` has no milestone command: `gh api repos/{owner}/{repo}/milestones -f title=… -f description=…`, then `gh issue edit <n> --milestone "<title>"`.
 - Pass bodies with `--body-file`, from a temporary file.
+
+## Type and fields
+
+Set the values following TEMPLATES.md, always as rows in the table of changes.
+
+- **Type**: `--type <name>` on `gh issue create` or `gh issue edit`.
+- **Fields** (Priority, Effort, Start date, Target date) belong to the organization. List them with their ids and options: `gh api orgs/<owner>/issue-fields`. A 404 means there are none, as in personal repos: skip them.
+- `gh issue` can't read or write field values. Read them for all open issues in one call:
+
+```
+gh api graphql -F owner=<owner> -F repo=<repo> -f query='
+query($owner:String!,$repo:String!){repository(owner:$owner,name:$repo){issues(first:100,states:OPEN){nodes{number issueFieldValues(first:10){nodes{
+... on IssueFieldSingleSelectValue{name field{... on IssueFieldSingleSelect{name}}}
+... on IssueFieldDateValue{value field{... on IssueFieldDate{name}}}}}}}}}'
+```
+
+- Write them with `POST`, passing the field id and the option's name, or a date as `YYYY-MM-DD`:
+
+```
+gh api -X POST repos/{owner}/{repo}/issues/<n>/issue-field-values --input - <<'JSON'
+{"issue_field_values": [{"field_id": <id>, "value": "High"}]}
+JSON
+```
+
+- Never use `PUT` or send an empty array: both erase the values that aren't in the request. To clear one field: `gh api -X DELETE repos/{owner}/{repo}/issues/<n>/issue-field-values/<field id>`.
+- A Project can have its own Priority, Size or dates. Don't fill those too; use the Project only for its status. If the team already fills them in, follow what they use and say so.
 
 ## Linking issues
 
@@ -94,11 +120,12 @@ Don't create labels for state (`backlog`, `in progress`, `done`): they duplicate
 - **Not on a Project, or no access to it**: closed is done; assigned, with a branch or an open PR is in progress; anything else open is backlog. Say that it is inferred.
 - `needs-decision` and `idea` are not states: they say why an issue is waiting, with or without a Project.
 - If the status and the facts disagree (Backlog with an open PR, In progress with no activity for weeks), point it out.
+- **Find the board**: `projectItems[].title` gives its name. Projects usually belong to the owner, not the repo, so asking the repo can return none. Get the number with `gh project list --owner <owner> --format json`, and the columns with `gh project field-list <number> --owner <owner> --format json` (the options of `Status`).
 - Move a card only with the `project` scope and as a row in the table of changes: `gh project item-edit <project number> --owner <owner> --url <issue URL> --field Status --value "<column>"`.
 
 ## What's next?
 
-Also check the current branch, `git status`, recent commits and `gh pr list --author @me`. Leave out blocked issues and those labelled `needs-decision` or `idea`. Labels are often missing, so an issue whose body or comments wait for an answer that changes the work counts as `needs-decision` too. Rank the rest:
+Also check the current branch, `git status`, recent commits and `gh pr list --author @me`. Leave out blocked issues and those labelled `needs-decision` or `idea`. Labels are often missing, so an issue whose body or comments wait for an answer that changes the work counts as `needs-decision` too. Issues in the board's backlog column come after every issue that is ready to do (Todo or its equivalent). Pick one only if nothing ready is left, and say so. Within each group, rank:
 
 1. Work already started (Project status, branch, open PR, assigned to the developer).
 2. Bugs and security problems that affect users.
@@ -106,7 +133,9 @@ Also check the current branch, `git status`, recent commits and `gh pr list --au
 4. Issues that finish a milestone that is nearly done.
 5. Small, clearly described issues.
 
-Read the bodies of the pick and both runners-up before recommending. Answer with **one pick** the developer can start now and two runners-up: number, title, one line on why now, and the first step for the pick. If a quick decision would unblock something more valuable, add it as a separate line: the question, who can answer it, and your recommendation.
+When the Priority field is set, it goes before points 2 to 5: Urgent, High, then the rest. A close Target date raises an issue too. Between similar issues, the lower Effort wins.
+
+Read the bodies of the pick and both runners-up before recommending. Answer with **one pick** the developer can start now and two runners-up: number, title, state (and Priority and Effort when set), one line on why now, and the first step for the pick. If a quick decision would unblock something more valuable, add it as a separate line: the question, who can answer it, and your recommendation.
 
 ## What is #N?
 
@@ -132,7 +161,7 @@ Runs when asked; nothing happens in the background. Group by topic, not by numbe
 | Old but still valid | Keep. Age alone is never a reason to close |
 | Empty or unclear | Improve the description |
 | Waiting for an answer | Add `needs-decision`, and say who can answer |
-| Missing or wrong labels | Fix them, following TEMPLATES.md |
+| Missing or wrong labels, type, Priority or Effort | Set them, following TEMPLATES.md |
 | 3 or more on the same topic | Milestone in one repo, parent issue across repos |
 | Milestone with nothing open | Close it: `gh api -X PATCH repos/{owner}/{repo}/milestones/<number> -f state=closed` |
 
@@ -181,7 +210,7 @@ If the match is closed: when completed, check whether this is a regression or a 
 
 ### 3. Draft
 
-Follow [TEMPLATES.md](TEMPLATES.md) for the title, description and labels. Fill it from the conversation and the code; unknowns go under Open decisions instead of being invented. Show the full draft with its labels, milestone and relations, and create it after the OK.
+Follow [TEMPLATES.md](TEMPLATES.md) for the title, description, labels, type and fields. Fill it from the conversation and the code; unknowns go under Open decisions instead of being invented. Show the full draft with its labels, type, fields, milestone and relations, and create it after the OK.
 
 ## Update an issue
 

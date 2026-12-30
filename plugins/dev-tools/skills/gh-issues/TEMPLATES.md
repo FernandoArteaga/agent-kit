@@ -1,4 +1,4 @@
-# Titles, descriptions and labels
+# Titles, descriptions, labels and fields
 
 ## Title
 
@@ -71,4 +71,19 @@ Four groups. The color shows the group, so the list is readable at a glance.
 - Name labels in lowercase, short, in the repo's style, always with a description so that people and agents use them the same way.
 - "Blocked" is a native relation and "backlog" or "in progress" is the Project status. Neither is a label.
 - Missing labels and color changes go in the table of proposed changes like any other write. Create with `gh label create <name> --color <hex> --description "<meaning>"`, and recolor with `gh label edit <name> --color <hex>`. Avoid `create --force`, which overwrites an existing label.
-- If the organization uses issue types (Bug, Feature, Task), set `--type` too: `enhancement` is Feature; `chore` and `documentation` are Task.
+
+## Type and fields
+
+Every issue gets a **type**, matching its type label: `bug` is Bug, `feature` and `enhancement` are Feature, `chore` and `documentation` are Task. If the repo has other types, use the closest one; if it has none, the label is enough.
+
+Fields exist only in organizations that define them. Use their real names and options:
+
+| Field | Who decides | Value |
+|---|---|---|
+| Priority | Propose it, with a one-line reason | **Urgent**: users are harmed now (data loss, open security hole, main flow broken). **High**: next up, or it blocks other work. **Medium**: worth doing, can wait. **Low**: nice to have |
+| Effort | Propose it, from the code it touches | **Low**: one small change. **Medium**: several files or a migration. **High**: several PRs, several repos or unknowns |
+| Start and Target date | Only the developer | Never invent a date or derive one from the effort |
+
+- Most issues are Medium or Low. If everything is High, Priority says nothing.
+- Leave a field empty when there is no basis for a value, and say so. Don't overwrite a value someone set without showing the old one.
+- No fields in the repo: skip them. Don't create `priority:` or `effort:` labels instead.
