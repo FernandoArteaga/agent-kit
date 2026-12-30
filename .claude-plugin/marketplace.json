@@ -11,6 +11,12 @@
       "source": "./plugins/dev-tools",
       "description": "Skills for software development: dependencies, code and tooling.",
       "category": "development"
+    },
+    {
+      "name": "web-design",
+      "source": "./plugins/web-design",
+      "description": "Skills for designing and polishing web interfaces: UI variants, interaction polish and layout shift.",
+      "category": "design"
     }
   ]
 }
