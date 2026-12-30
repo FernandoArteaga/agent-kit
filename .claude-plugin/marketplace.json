@@ -15,7 +15,7 @@
     {
       "name": "web-design",
       "source": "./plugins/web-design",
-      "description": "Skills for designing and polishing web interfaces: UI variants, interaction polish and layout shift.",
+      "description": "Skills for designing and polishing web interfaces: research, UI variants, polish, stress tests and mobile fixes.",
       "category": "design"
     }
   ]

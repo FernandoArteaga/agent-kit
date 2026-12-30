@@ -9,7 +9,7 @@ on its own.
 | Plugin | What it's for |
 |---|---|
 | `dev-tools` | Software development: dependencies, code and tooling. |
-| `web-design` | Web interfaces: UI variants, interaction polish and layout shift. |
+| `web-design` | Web interfaces: research, UI variants, polish, stress tests and mobile fixes. |
 
 ## Install
 
@@ -71,9 +71,12 @@ Unmodified copies from [emilkowalski/skills](https://github.com/emilkowalski/ski
 
 | Skill | What it does |
 |---|---|
+| `break-ui` | Feeds a component realistic worst-case data (long names, missing fields, empty lists) and reports what breaks. |
 | `emil-design-eng` | Guides the polish of buttons, hovers, transitions and other interface details. |
 | `fix-layout-shift` | Finds content that moves while a page loads or updates, and fixes the cause. |
+| `mobile-native` | Fixes what makes a web app feel wrong on a phone: sticky hovers, `100vh`, input zoom, the notch. |
 | `prototype` | Run it yourself: `/web-design:prototype <UI piece>`. Builds several different versions behind a picker, then keeps the one you choose. |
+| `ui-research` | Studies how the best interfaces solve a UI question and ends with one recommendation. |
 
 ## Layout
 
