@@ -9,12 +9,19 @@ on its own.
 | Plugin | What it's for |
 |---|---|
 | `dev-tools` | Software development: dependencies, code and tooling. |
+| `web-design` | Web interfaces: research, UI variants, polish, stress tests and mobile fixes. |
 
 ## Install
 
 ```
 /plugin marketplace add FernandoArteaga/agent-kit
 /plugin install dev-tools@fernando
+```
+
+`web-design` has skills that trigger on their own, so install it per project:
+
+```
+claude plugin install web-design@fernando --scope project
 ```
 
 While developing, add the local checkout instead:
@@ -56,6 +63,20 @@ claude --plugin-dir ~/Developer/FernandoArteaga/agent-kit/plugins/dev-tools
 | `npm-outdated-packages` | Lists outdated npm/pnpm/yarn packages, reads their release notes and groups updates by risk. |
 | `open-pr` | Run it yourself: `/dev-tools:open-pr [issue number]`. Wraps up the current branch: updates `CHANGELOG.md` (Unreleased or a new version), commits only the task's files, pushes, opens a PR linked to the issue and prints a squash message. |
 | `prune-tests` | Run it yourself: `/dev-tools:prune-tests [files, folder, branch or PR]`. Audits a test suite, flags tests that cost CI time without catching a real regression, and removes or merges them once you confirm. For large suites it writes a review file you comment on. |
+
+### web-design
+
+Unmodified copies from [emilkowalski/skills](https://github.com/emilkowalski/skills)
+(MIT). Source commit and update steps: [SOURCE.md](plugins/web-design/SOURCE.md).
+
+| Skill | What it does |
+|---|---|
+| `break-ui` | Feeds a component realistic worst-case data (long names, missing fields, empty lists) and reports what breaks. |
+| `emil-design-eng` | Guides the polish of buttons, hovers, transitions and other interface details. |
+| `fix-layout-shift` | Finds content that moves while a page loads or updates, and fixes the cause. |
+| `mobile-native` | Fixes what makes a web app feel wrong on a phone: sticky hovers, `100vh`, input zoom, the notch. |
+| `prototype` | Run it yourself: `/web-design:prototype <UI piece>`. Builds several different versions behind a picker, then keeps the one you choose. |
+| `ui-research` | Studies how the best interfaces solve a UI question and ends with one recommendation. |
 
 ## Layout
 

@@ -1,0 +1,18 @@
+{
+  "name": "web-design",
+  "version": "0.1.0",
+  "description": "Skills for designing and polishing web interfaces: research, UI variants, polish, stress tests and mobile fixes.",
+  "author": {
+    "name": "Fernando Arteaga",
+    "url": "https://github.com/FernandoArteaga"
+  },
+  "repository": "https://github.com/FernandoArteaga/agent-kit",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "design",
+    "ui",
+    "prototyping",
+    "layout-shift"
+  ]
+}
